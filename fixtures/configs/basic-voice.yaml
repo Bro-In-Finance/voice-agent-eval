@@ -1,0 +1,31 @@
+version: "1"
+name: "Basic Voice Agent Eval"
+
+paths:
+  - id: voice-rtc
+    type: voice
+    connection:
+      apiKey: "${OPENAI_API_KEY}"
+      model: gpt-realtime
+      voice: alloy
+
+evaluation:
+  judges:
+    - type: llm
+      config:
+        model: gpt-4o-mini
+        temperature: 0.1
+  thresholds:
+    perDimension: 0.7
+    aggregate: 0.85
+  weights:
+    tool_selection: 0.35
+    relevance: 0.25
+    compliance: 0.25
+    hallucination: 0.15
+
+casesFile: ../configs/example-cases.json
+
+reporters:
+  - type: json
+  - type: markdown

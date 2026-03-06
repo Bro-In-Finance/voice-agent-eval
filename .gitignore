@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+vae-report.json
+vae-report.md
+vae-report.xml
+vae-baseline.json
+vae-badge.svg

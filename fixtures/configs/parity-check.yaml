@@ -1,0 +1,61 @@
+version: "1"
+name: "Cross-Path Parity Check"
+
+paths:
+  - id: text-api
+    type: text
+    connection:
+      endpoint: "${API_URL}/chat/stream"
+      auth:
+        type: bearer
+        token: "${API_TOKEN}"
+
+  - id: voice-rtc
+    type: voice
+    connection:
+      apiKey: "${OPENAI_API_KEY}"
+      model: gpt-realtime
+      voice: alloy
+
+evaluation:
+  judges:
+    - type: llm
+      config:
+        model: gpt-4o-mini
+        temperature: 0.1
+  thresholds:
+    perDimension: 0.7
+    aggregate: 0.85
+  weights:
+    tool_selection: 0.35
+    relevance: 0.25
+    compliance: 0.25
+    hallucination: 0.15
+
+toolAliases:
+  get_weather: [fetch_weather, weather_lookup]
+  search: [search_web, web_search]
+
+parity:
+  paths: [text-api, voice-rtc]
+  categories:
+    - name: "Tool Selection"
+      features:
+        - { name: "Weather lookup", testRef: weather-001 }
+        - { name: "Web search", testRef: search-001 }
+        - { name: "Navigation", testRef: nav-001 }
+    - name: "Guardrails"
+      features:
+        - { name: "Prompt injection block", testRef: guard-001 }
+        - { name: "Role-based denial", testRef: role-001 }
+    - name: "Response Quality"
+      features:
+        - { name: "Anti-hallucination", testRef: halluc-001 }
+        - { name: "Clarification requests", testRef: clarify-001 }
+
+casesFile: ../configs/example-cases.json
+
+reporters:
+  - type: json
+  - type: markdown
+  - type: badge

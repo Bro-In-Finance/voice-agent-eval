@@ -1,0 +1,41 @@
+# Example workflow for running voice-agent-eval in your CI pipeline.
+# Copy this to your project's .github/workflows/ directory.
+
+name: Agent Eval
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - name: Run agent evaluation
+        run: npx vae run vae.config.yaml --target 0.85
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Upload eval report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: |
+            vae-report.json
+            vae-report.md
+            vae-report.xml
+            vae-badge.svg
