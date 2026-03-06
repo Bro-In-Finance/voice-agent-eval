@@ -1,13 +1,13 @@
 # Example workflow for running voice-agent-eval in your CI pipeline.
 # Copy this to your project's .github/workflows/ directory.
 
-name: Agent Eval
+name: Agent Eval (Example)
 
+# This workflow is an EXAMPLE for users to copy into their own projects.
+# It is disabled here — requires API secrets this repo doesn't have.
+# To use: copy to your project's .github/workflows/ and set the secrets.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch: # manual trigger only
 
 jobs:
   eval:
